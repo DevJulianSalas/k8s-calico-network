@@ -147,6 +147,23 @@
         "arn:aws:s3:::REPLACE_WITH_TFSTATE_BUCKET",
         "arn:aws:s3:::REPLACE_WITH_TFSTATE_BUCKET/*"
       ]
+    },
+    {
+      "Sid": "AllowSSMPortForwardingTunnel",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:StartSession"
+      ],
+      "Resource": "arn:aws:ec2:region_here:account-here:instance/instance-id-here"
+    },
+    {
+      "Sid": "AllowSSMSessionManagement",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:TerminateSession",
+        "ssm:ResumeSession"
+      ],
+      "Resource": "arn:aws:ssm:<REGION>:<ACCOUNT_ID>:session/${aws:username}-*"
     }
   ]
 }

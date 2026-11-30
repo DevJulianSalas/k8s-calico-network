@@ -49,6 +49,7 @@ locals {
     scheduler          = { port = 10259, protocol = "tcp" }
     calico_bgp         = { port = 179, protocol = "tcp" }
     calico_vxlan       = { port = 4789, protocol = "udp" }
+    calico_felix       = { port = 5473, protocol = "tcp" }
   }
 
   join_parameter_name = "/${var.project_name}/${var.environment}/k8s/join-command"
@@ -142,7 +143,7 @@ resource "aws_instance" "node" {
   iam_instance_profile        = aws_iam_instance_profile.node.name
   user_data                   = each.value.role == "control-plane" ? local.control_plane_user_data : local.worker_user_data
   user_data_replace_on_change = true
-  associate_public_ip_address = false
+  associate_public_ip_address = each.value.role == "control-plane" ? true : false
   monitoring                  = false
 
   credit_specification {

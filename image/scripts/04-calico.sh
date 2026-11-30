@@ -1,27 +1,34 @@
+
 #!/usr/bin/env bash
 set -euxo pipefail
 
-# shellcheck source=/dev/null
 . /tmp/k8s-versions.env
 
 BASE="https://raw.githubusercontent.com/projectcalico/calico/${CALICO_VERSION}/manifests"
 
 mkdir -p /opt/calico
 
-# Stage the operator, installation and manifest install files for offline bootstrap
-curl -fsSL "${BASE}/tigera-operator.yaml" -o /opt/calico/tigera-operator.yaml
-curl -fsSL "${BASE}/calico.yaml" -o /opt/calico/calico.yaml
-install -m 0644 /tmp/calico-custom-resources.yaml /opt/calico/custom-resources.yaml
+# Tigera Operator installation
+curl -fsSL "${BASE}/tigera-operator.yaml" \
+  -o /opt/calico/tigera-operator.yaml
 
-# Pre-pull the Tigera operator image referenced by the manifest (required)
-OPERATOR_IMAGE="$(grep -oE 'quay\.io/tigera/operator:[^"'\''[:space:]]+' /opt/calico/tigera-operator.yaml | head -n1)"
+# Calico custom resources
+curl -fsSL "${BASE}/custom-resources.yaml" \
+  -o /opt/calico/custom-resources.yaml
+
+# Calico native CRDs, if required by this release's installation method
+curl -fsSL "${BASE}/v3_projectcalico_org.yaml" \
+  -o /opt/calico/v3_projectcalico_org.yaml
+
+# Validate downloaded files
+test -s /opt/calico/tigera-operator.yaml
+test -s /opt/calico/custom-resources.yaml
+test -s /opt/calico/v3_projectcalico_org.yaml
+
+echo "=== Calico artifacts downloaded ==="
+
+# Pre-pull operator image
+OPERATOR_IMAGE="$(grep -oE 'quay\.io/tigera/operator:[^"'\''[:space:]]+' \
+  /opt/calico/tigera-operator.yaml | head -n1)"
+
 ctr -n k8s.io images pull "${OPERATOR_IMAGE}"
-
-# Pre-pull every image the release manifests reference (best-effort; the
-# operator can pull anything missing at runtime through the NAT gateway)
-for image in \
-  $(grep -ho 'image: [^ ]*' /opt/calico/tigera-operator.yaml /opt/calico/calico.yaml \
-    | awk '{print $2}' | sort -u); do
-  ctr -n k8s.io images pull "${image}" \
-    || echo "WARNING: could not pre-pull ${image}"
-done

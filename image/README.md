@@ -41,7 +41,10 @@ packer build image
 Override versions at build time:
 
 ```bash
-packer build -var 'kubernetes_version=1.36' -var 'calico_version=v3.33.0' image
+packer build \
+  -var 'kubernetes_version=1.36'\
+  -var 'aws_profile=calico-network-test'\
+  -var 'calico_version=v3.33.0' image
 ```
 
 The build writes `image/manifest.json` containing the produced AMI ID.
@@ -56,17 +59,6 @@ ami_id = "ami-1234566778"
 
 The `modules/compute` module uses `ami_id` when set and skips the AMI lookup.
 
-## Booting a cluster from the image
-
-Each node already has the runtime, packages and images. On the control plane:
-
-```bash
-sudo kubeadm init --pod-network-cidr=192.168.0.0/16
-kubectl apply -f /opt/calico/tigera-operator.yaml
-kubectl apply -f /opt/calico/custom-resources.yaml
-```
-
-On the workers, join with the token printed by `kubeadm init`.
 
 > Note: on Kubernetes 1.36+, Calico additionally requires the `projectcalico.org.v3`
 > CRD bundle (for `MutatingAdmissionPolicy`). Apply it before the operator per the
