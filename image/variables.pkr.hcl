@@ -7,7 +7,7 @@ variable "aws_profile" {
 variable "aws_region" {
   description = "AWS region where the AMI is built and registered."
   type        = string
-  default     = "us-west-2"
+  default     = "REPLACE_WITH_AWS_REGION"
 }
 
 variable "ami_name_prefix" {

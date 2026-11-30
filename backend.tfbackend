@@ -1,9 +1,9 @@
 # Backend configuration for the sandbox environment.
 # Fill in the real values before running `terraform init -backend-config=backend.tfbackend`.
 # The S3 bucket must have AES256 server-side encryption enabled (encrypt = true).
-bucket       = "xprende-labs"
+bucket       = "name_bucket_here"
 key          = "lab/terraform.tfstate"
-region       = "us-west-1"
-profile      = "calico-network-test"
+region       = "region_here"
+profile      = "profile_name_here"
 encrypt      = true
 use_lockfile = true

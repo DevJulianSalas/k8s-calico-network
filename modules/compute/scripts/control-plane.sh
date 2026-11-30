@@ -68,7 +68,12 @@ aws ssm put-parameter \
 echo "=== Install coredns ==="
 kubectl -n kube-system rollout status deployment/coredns --timeout=300s 
 
-echo "=== cluster and CNI ready; publishing join command ==="
+echo "=== cluster and CNI ready ==="
+
+echo "=== Applying Calico policies ==="
+echo "=== Applying deny-all-traffic policy ==="
+kubectl apply -f /opt/calico/policies/deny-all-traffic.yaml
+
 
 
 echo "=== control plane bootstrap complete ==="
