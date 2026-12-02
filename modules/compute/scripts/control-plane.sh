@@ -70,15 +70,64 @@ kubectl -n kube-system rollout status deployment/coredns --timeout=300s
 
 echo "=== cluster and CNI ready ==="
 
-echo "=== Applying Calico policies ==="
+
+echo "=== Waiting for Calico webhook deployment to exist ==="
+until kubectl -n calico-system get deployment calico-webhooks >/dev/null 2>&1; do
+  echo "Waiting for deployment/calico-webhooks to be created..."
+  sleep 5
+done
+
+echo "=== Waiting for Calico webhook deployment rollout ==="
+kubectl -n calico-system rollout status \
+  deployment/calico-webhooks \
+  --timeout=180s
+
+echo "=== Waiting for Calico webhook endpoints ==="
+for i in $(seq 1 60); do
+    ENDPOINTS=$(kubectl -n calico-system get endpoints calico-webhooks \
+      -o jsonpath='{.subsets[*].addresses[*].ip}')
+
+    if [[ -n "$ENDPOINTS" ]]; then
+        echo "Calico webhook endpoints ready: $ENDPOINTS"
+        break
+    fi
+
+    echo "Waiting for webhook endpoints..."
+    sleep 5
+done
+
+if [[ -z "$ENDPOINTS" ]]; then
+    echo "ERROR: Calico webhook has no ready endpoints"
+    exit 1
+fi
+
+
 if compgen -G "/opt/calico/policies/*.yaml" >/dev/null; then
+  echo "=== Waiting for Calico webhook to become reachable end-to-end ==="
+  WEBHOOK_READY=false
+  for i in $(seq 1 30); do
+    if kubectl apply --dry-run=server -f /opt/calico/policies/ >/dev/null 2>&1; then
+      echo "Calico webhook is reachable and responding."
+      WEBHOOK_READY=true
+      break
+    fi
+    echo "Webhook not reachable yet (attempt $i/30), retrying in 5s..."
+    sleep 5
+  done
+
+  if [[ "$WEBHOOK_READY" != "true" ]]; then
+    echo "ERROR: Calico webhook failed end-to-end readiness check"
+    exit 1
+  fi
+
+  echo "=== Applying Calico policies ==="
   kubectl apply -f /opt/calico/policies/
 fi
 
 
 echo "=== Install open-telemetry demo manifests ==="
-kubectl apply -f /opt/otel/demo-manifests.yaml
-
-
-
+if [[ -f "/opt/otel/demo-manifests.yaml" ]]; then
+  kubectl create namespace otel-demo
+  kubectl apply --server-side -f /opt/otel/demo-manifests.yaml -n otel-demo
+fi
 echo "=== control plane bootstrap complete ==="

@@ -66,9 +66,9 @@ variable "profile" {
 }
 
 variable "root_volume_size" {
-  description = "Size in GiB of the encrypted gp3 root volume for each cluster node."
+  description = "Size in GiB of the encrypted gp3 root volume for each cluster node. Must be at least the baked AMI root volume size."
   type        = number
-  default     = 20
+  default     = 50
 
   validation {
     condition     = var.root_volume_size >= 8 && var.root_volume_size <= 100

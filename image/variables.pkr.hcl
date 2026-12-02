@@ -1,13 +1,13 @@
 variable "aws_profile" {
   description = "AWS CLI named profile used to build the AMI."
   type        = string
-  default     = "calico-network-test"
+  default     = "REPLACE_WITH_AWS_PROFILE"
 }
 
 variable "aws_region" {
   description = "AWS region where the AMI is built and registered."
   type        = string
-  default     = "us-west-2"
+  default     = "REPLACE_WITH_AWS_REGION"
 }
 
 variable "ami_name_prefix" {
@@ -26,6 +26,17 @@ variable "instance_type" {
   description = "ARM64 build instance type."
   type        = string
   default     = "t4g.small"
+}
+
+variable "root_volume_size" {
+  description = "Size in GiB of the gp3 root volume used for the build and resulting AMI."
+  type        = number
+  default     = 50
+
+  validation {
+    condition     = var.root_volume_size >= 20 && var.root_volume_size <= 100
+    error_message = "Build root volume size must be between 20 and 100 GiB."
+  }
 }
 
 variable "kubernetes_version" {

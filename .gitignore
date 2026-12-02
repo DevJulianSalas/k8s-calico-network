@@ -11,3 +11,4 @@ override.tf.json
 *.tfvars
 tfplan
 image/manifest.json
+packer.log

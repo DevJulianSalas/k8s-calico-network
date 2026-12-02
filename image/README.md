@@ -31,6 +31,7 @@ Packer build for an ARM64 (Graviton) Amazon Linux 2023 AMI pre-loaded with every
 - Packer >= 1.14 (so `packer init` can install the current `amazon` plugin)
 - AWS credentials for the profile in `variables.pkr.hcl` with permissions to run instances, create images, tags, security groups and key pairs, and read AMIs (`ec2:DescribeImages`) or the SSM public parameter (`ssm:GetParameter`)
 - The build instance needs outbound internet access (it uses a default-VPC public subnet)
+- The build uses a 50 GiB gp3 root volume by default; override with `-var 'root_volume_size=...'` if the image set grows
 
 ## Build
 
@@ -48,7 +49,7 @@ Override versions at build time:
 ```bash
 packer build \
   -var 'kubernetes_version=1.36'\
-  -var 'aws_profile=calico-network-test'\
+  -var 'aws_profile=aws_profile_here'\
   -var 'calico_version=v3.33.0' image
 ```
 

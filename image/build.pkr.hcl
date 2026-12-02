@@ -42,6 +42,20 @@ source "amazon-ebs" "k8s" {
   ami_name     = "${var.ami_name_prefix}-k8s${var.kubernetes_version}-${var.calico_version}-${local.timestamp}"
   encrypt_boot = true
 
+  launch_block_device_mappings {
+    device_name           = "/dev/xvda"
+    volume_size           = var.root_volume_size
+    volume_type           = "gp3"
+    delete_on_termination = true
+  }
+
+  ami_block_device_mappings {
+    device_name           = "/dev/xvda"
+    volume_size           = var.root_volume_size
+    volume_type           = "gp3"
+    delete_on_termination = true
+  }
+
   metadata_options {
     http_endpoint = "enabled"
     http_tokens   = "required"
