@@ -6,7 +6,13 @@ set -euxo pipefail
 
 BASE="https://raw.githubusercontent.com/projectcalico/calico/${CALICO_VERSION}/manifests"
 
-mkdir -p /opt/calico
+mkdir -p /opt/calico /opt/calico/policies
+
+# Stage every Calico network policy so user_data can apply them at runtime
+if compgen -G "/tmp/calico-policies/*.yaml" >/dev/null; then
+  install -m 0644 /tmp/calico-policies/*.yaml /opt/calico/policies/
+fi
+test -n "$(find /opt/calico/policies -maxdepth 1 -type f -name '*.yaml' -print -quit)"
 
 # Tigera Operator installation
 curl -fsSL "${BASE}/tigera-operator.yaml" \

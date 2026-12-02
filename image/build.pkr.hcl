@@ -66,8 +66,18 @@ build {
   }
 
   provisioner "file" {
+    source      = "${path.root}/files/opentelemetry-demo.yaml"
+    destination = "/tmp/opentelemetry-demo.yaml"
+  }
+
+  provisioner "file" {
     source      = "${path.root}/files/calico/custom-resources.yaml"
     destination = "/tmp/calico-custom-resources.yaml"
+  }
+
+  provisioner "file" {
+    source      = "${path.root}/files/calico/policies"
+    destination = "/tmp/calico-policies"
   }
 
   provisioner "file" {
@@ -87,7 +97,8 @@ build {
       "${path.root}/scripts/02-containerd.sh",
       "${path.root}/scripts/03-kubernetes.sh",
       "${path.root}/scripts/04-calico.sh",
-      "${path.root}/scripts/05-cleanup.sh",
+      "${path.root}/scripts/05-app-images.sh",
+      "${path.root}/scripts/06-cleanup.sh",
     ]
   }
 

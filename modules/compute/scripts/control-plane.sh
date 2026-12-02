@@ -71,8 +71,13 @@ kubectl -n kube-system rollout status deployment/coredns --timeout=300s
 echo "=== cluster and CNI ready ==="
 
 echo "=== Applying Calico policies ==="
-echo "=== Applying deny-all-traffic policy ==="
-kubectl apply -f /opt/calico/policies/deny-all-traffic.yaml
+if compgen -G "/opt/calico/policies/*.yaml" >/dev/null; then
+  kubectl apply -f /opt/calico/policies/
+fi
+
+
+echo "=== Install open-telemetry demo manifests ==="
+kubectl apply -f /opt/otel/demo-manifests.yaml
 
 
 

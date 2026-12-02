@@ -6,6 +6,8 @@ Packer build for an ARM64 (Graviton) Amazon Linux 2023 AMI pre-loaded with every
 - kubelet, kubeadm, kubectl
 - Kubernetes control plane images pre-pulled
 - Calico v3.33.0 (Tigera operator) images pre-pulled and manifests staged under `/opt/calico/`
+- OpenTelemetry demo application images pre-pulled and manifest staged under `/opt/otel/`
+- Calico network policies staged under `/opt/calico/policies/`
 
 ## Files
 
@@ -17,9 +19,12 @@ Packer build for an ARM64 (Graviton) Amazon Linux 2023 AMI pre-loaded with every
 | `scripts/02-containerd.sh` | containerd + `SystemdCgroup = true` |
 | `scripts/03-kubernetes.sh` | k8s repo, kubelet/kubeadm/kubectl, pre-pull control plane images |
 | `scripts/04-calico.sh` | stage Calico manifests, pre-pull operator + Calico images |
-| `scripts/05-cleanup.sh` | clean caches, reset machine-id/ssh keys, cloud-init clean |
+| `scripts/05-app-images.sh` | stage the OpenTelemetry demo manifest and pre-pull application images |
+| `scripts/06-cleanup.sh` | clean caches, reset machine-id/ssh keys, cloud-init clean |
 | `files/kubernetes.repo` | pkgs.k8s.io repo template (`__KUBERNETES_MINOR__` substituted) |
 | `files/calico/custom-resources.yaml` | Calico `Installation` (VXLAN) + `APIServer` CRs |
+| `files/calico/policies/` | every `*.yaml` policy is staged under `/opt/calico/policies/` |
+| `files/opentelemetry-demo.yaml` | OpenTelemetry demo manifest staged at `/opt/otel/demo-manifests.yaml` |
 
 ## Prerequisites
 

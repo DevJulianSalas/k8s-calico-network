@@ -1,13 +1,13 @@
 variable "aws_profile" {
   description = "AWS CLI named profile used to build the AMI."
   type        = string
-  default     = "REPLACE_WITH_AWS_PROFILE"
+  default     = "calico-network-test"
 }
 
 variable "aws_region" {
   description = "AWS region where the AMI is built and registered."
   type        = string
-  default     = "REPLACE_WITH_AWS_REGION"
+  default     = "us-west-2"
 }
 
 variable "ami_name_prefix" {
