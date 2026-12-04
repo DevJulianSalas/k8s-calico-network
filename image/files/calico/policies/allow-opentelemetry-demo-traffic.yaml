@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=none
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: allow-opentelemetry-demo-traffic
+  namespace: otel-demo
+spec:
+  order: 100
+  selector: app.kubernetes.io/component == 'kafka'
+  types:
+    - Egress
+    - Ingress
+  egress:
+    - action: Allow
+      protocol: UDP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: app.kubernetes.io/name == "opentelemetry-collector"
+        ports:
+          - 4318
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: app.kubernetes.io/component == "kafka"
+        ports:
+          - 9092
+          - 9093
+  ingress:
+    - action: Allow
+      protocol: TCP
+      source:
+        selector: app.kubernetes.io/component == "kafka"
+      destination:
+        ports:
+          - 9092
+          - 9093
+---
+# yaml-language-server: $schema=none
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: allow-otel-collector-ingress
+  namespace: otel-demo
+spec:
+  order: 100
+  selector: app.kubernetes.io/name == "opentelemetry-collector"
+  types:
+    - Ingress
+  ingress:
+    - action: Allow
+      protocol: TCP
+      source:
+        selector: app.kubernetes.io/component == "kafka"
+      destination:
+        ports:
+          - 4317
+          - 4318
