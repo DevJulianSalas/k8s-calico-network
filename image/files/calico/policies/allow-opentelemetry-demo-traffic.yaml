@@ -2,7 +2,7 @@
 apiVersion: projectcalico.org/v3
 kind: NetworkPolicy
 metadata:
-  name: allow-opentelemetry-demo-traffic
+  name: kafka-allow-otel-demo-traffic
   namespace: otel-demo
 spec:
   order: 100
@@ -28,12 +28,6 @@ spec:
     - action: Allow
       protocol: TCP
       destination:
-        selector: app.kubernetes.io/name == "opentelemetry-collector"
-        ports:
-          - 4318
-    - action: Allow
-      protocol: TCP
-      destination:
         selector: app.kubernetes.io/component == "kafka"
         ports:
           - 9092
@@ -43,28 +37,317 @@ spec:
       protocol: TCP
       source:
         selector: app.kubernetes.io/component == "kafka"
+      destination:
+        ports:
+          - 9092
+          - 9093
+    - action: Allow
+      protocol: TCP
+      source:
+        selector: app.kubernetes.io/component == "accounting"
+      destination:
+        ports:
+          - 9092
+          - 9093
+    - action: Allow
+      protocol: TCP
+      source:
+        selector: app.kubernetes.io/component == "checkout"
+      destination:
+        ports:
+          - 9092
+          - 9093
+    - action: Allow
+      protocol: TCP
+      source:
+        selector: app.kubernetes.io/component == "fraud-detection"
       destination:
         ports:
           - 9092
           - 9093
 ---
 # yaml-language-server: $schema=none
+#accounting policy
 apiVersion: projectcalico.org/v3
 kind: NetworkPolicy
 metadata:
-  name: allow-otel-collector-ingress
+  name: accounting-allow-otel-demo-traffic
   namespace: otel-demo
 spec:
   order: 100
-  selector: app.kubernetes.io/name == "opentelemetry-collector"
+  selector: app.kubernetes.io/component == 'accounting'
+  types:
+    - Egress
+  egress:
+    - action: Allow
+      protocol: UDP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53 
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: app.kubernetes.io/component == "astronomy-db"
+        ports:
+          - 5432
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: app.kubernetes.io/component == "kafka"
+        ports:
+          - 9092
+          - 9093
+
+---
+# yaml-language-server: $schema=none
+#cart policy
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: cart-allow-otel-demo-traffic
+  namespace: otel-demo
+spec:
+  order: 100
+  selector: app.kubernetes.io/component == 'cart'
+  types:
+    - Egress
+    - Ingress
+  egress:
+    - action: Allow
+      protocol: UDP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: app.kubernetes.io/component == "valkey-cart"
+        ports:
+          - 6379
+---
+# yaml-language-server: $schema=none
+#valkey-cart policy
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: valkey-cart-allow-otel-demo-traffic
+  namespace: otel-demo
+spec:
+  order: 100
+  selector: app.kubernetes.io/component == 'valkey-cart'
   types:
     - Ingress
   ingress:
     - action: Allow
       protocol: TCP
       source:
-        selector: app.kubernetes.io/component == "kafka"
+        selector: app.kubernetes.io/component == "cart"
       destination:
         ports:
-          - 4317
-          - 4318
+          - 6379
+    - action: Allow
+      protocol: TCP
+      source:
+        selector: app.kubernetes.io/component == "product-catalog"
+      destination:
+        ports:
+          - 6379
+---
+# yaml-language-server: $schema=none
+#checkout policy
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: checkout-allow-otel-demo-traffic
+  namespace: otel-demo
+spec:
+  order: 100
+  selector: app.kubernetes.io/component == 'checkout'
+  types:
+    - Egress
+  egress:
+    - action: Allow
+      protocol: UDP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: app.kubernetes.io/component == "kafka"
+        ports:
+          - 9092
+          - 9093
+---
+# yaml-language-server: $schema=none
+#fraud-detection policy
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: fraud-detection-allow-otel-demo-traffic
+  namespace: otel-demo
+spec:
+  order: 100
+  selector: app.kubernetes.io/component == 'fraud-detection'
+  types:
+    - Egress
+  egress:
+    - action: Allow
+      protocol: UDP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: app.kubernetes.io/component == "kafka"
+        ports:
+          - 9092
+          - 9093
+---
+# yaml-language-server: $schema=none
+# product-catalog policy
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: product-catalog-allow-otel-demo-traffic
+  namespace: otel-demo
+spec:
+  order: 100
+  selector: app.kubernetes.io/component == 'product-catalog'
+  types:
+    - Egress
+  egress:
+    - action: Allow
+      protocol: UDP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: app.kubernetes.io/component == "astronomy-db"
+        ports:
+          - 5432
+
+---
+# yaml-language-server: $schema=none
+# astronomy-db policy
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: astronomy-db-allow-otel-demo-traffic
+  namespace: otel-demo
+spec:
+  order: 100
+  selector: app.kubernetes.io/component == 'astronomy-db'
+  types:
+    - Ingress
+  ingress:
+    - action: Allow
+      protocol: TCP
+      source:
+        selector: app.kubernetes.io/component == "product-catalog"
+      destination:
+        ports:
+          - 5432
+---
+# yaml-language-server: $schema=none
+# shiping policy
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: shipping-allow-otel-demo-traffic
+  namespace: otel-demo
+spec:
+  order: 100
+  selector: app.kubernetes.io/component == 'shipping'
+  types:
+    - Egress
+  egress:
+    - action: Allow
+      protocol: UDP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        namespaceSelector: kubernetes.io/metadata.name == "kube-system"
+        selector: k8s-app == "kube-dns"
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: app.kubernetes.io/component == "flagd"
+        ports:
+          - 8013
+---
+# yaml-language-server: $schema=none
+# shiping policy
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: flagd-allow-otel-demo-traffic
+  namespace: otel-demo
+spec:
+  order: 100
+  selector: app.kubernetes.io/component == 'flagd'
+  types:
+    - Ingress
+  ingress:
+    - action: Allow
+      protocol: TCP
+      source:
+        selector: app.kubernetes.io/component == "shipping"
+      destination:
+        ports:
+          - 8013
